@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta 3D layak huni eksoplanet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,600&display=swap" rel="stylesheet">
+<style>
+:root { --tinta: #05081A; --panel: rgba(14, 20, 48, 0.84); --garis: #26315F; --teks: #EEF1FF; --lembut: #9BA9D8; --kandidat: #F5B841; --tidak: #FF7A6B; --data: #8190B8; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: var(--tinta); color: var(--teks); font: 15px/1.5 "Figtree", "Segoe UI", system-ui, sans-serif; overflow: hidden; }
+canvas { display: block; position: fixed; inset: 0; width: 100%; height: 100%; }
+header { position: fixed; left: 22px; top: 18px; z-index: 2; max-width: 400px; }
+h1 { font: 600 26px/1.15 "Fraunces", Georgia, serif; margin: 0 0 4px; }
+header p { margin: 0 0 10px; color: var(--lembut); font-size: 14px; }
+header a { color: var(--kandidat); }
+select, button { font: inherit; color: var(--teks); background: rgba(14, 20, 48, 0.88); border: 1px solid var(--garis); border-radius: 999px; padding: 6px 14px; cursor: pointer; }
+select:hover, button:hover { border-color: var(--lembut); }
+select:focus-visible, button:focus-visible { outline: 2px solid var(--kandidat); outline-offset: 2px; }
+.bawah { position: fixed; left: 22px; bottom: 18px; z-index: 2; display: flex; gap: 10px; flex-wrap: wrap; align-items: center; color: var(--lembut); font-size: 13px; }
+aside { position: fixed; right: 18px; top: 18px; bottom: 18px; width: 340px; z-index: 2; background: var(--panel); border: 1px solid var(--garis); border-radius: 14px; padding: 22px; overflow-y: auto; backdrop-filter: blur(8px); }
+aside h2 { font: 600 24px/1.15 "Fraunces", Georgia, serif; margin: 0 0 10px; }
+aside p { margin: 0 0 12px; }
+aside ul { margin: 0 0 14px; padding-left: 18px; }
+aside li { margin-bottom: 4px; }
+.muted { color: var(--lembut); font-size: 13px; }
+.kandidat { --w: var(--kandidat); }
+.tidak { --w: var(--tidak); }
+.data { --w: var(--data); }
+.chip { display: inline-flex; align-items: center; gap: 8px; padding: 3px 12px; border-radius: 999px; border: 1px solid var(--w); color: var(--w); font-weight: 600; font-size: 13px; margin-bottom: 12px; }
+.chip i, .legenda i { width: 9px; height: 9px; border-radius: 50%; background: var(--w); display: inline-block; }
+.legenda { list-style: none; padding: 0; }
+.legenda li { display: flex; gap: 10px; align-items: baseline; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 16px; margin: 16px 0; }
+dt { color: var(--lembut); }
+dd { margin: 0; text-align: right; font-weight: 500; }
+.lbl { position: fixed; left: 0; top: 0; z-index: 1; pointer-events: none; transform: translate(-50%, -100%); font-weight: 600; font-size: 13px; color: var(--w); text-shadow: 0 0 6px #05081A, 0 0 3px #05081A; white-space: nowrap; }
+body:not([data-mode="sistem"]) header, body:not([data-mode="sistem"]) .bawah, body:not([data-mode="sistem"]) aside, body:not([data-mode="sistem"]) #label { display: none; }
+#intro { position: fixed; inset: 0; z-index: 10; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; text-align: center; overflow: hidden; background: radial-gradient(ellipse at 50% 60%, #141D47 0%, #070B1E 70%); }
+#intro h1 { font: 600 clamp(34px, 6vw, 64px)/1.1 "Fraunces", Georgia, serif; margin: 0; }
+#intro p { margin: 0; color: var(--lembut); }
+#orb { width: 96px; height: 96px; border-radius: 50%; border: 0; padding: 0; cursor: pointer; background: radial-gradient(circle at 35% 30%, #fff 0%, #FFE9A8 30%, #F5B841 65%, rgba(245, 184, 65, 0) 100%); box-shadow: 0 0 60px 20px rgba(245, 184, 65, 0.45); animation: napas 3s ease-in-out infinite; }
+#orb:hover { filter: brightness(1.1); }
+@keyframes napas { 0%, 100% { box-shadow: 0 0 50px 14px rgba(245, 184, 65, 0.4); } 50% { box-shadow: 0 0 84px 30px rgba(245, 184, 65, 0.62); } }
+#intro.pudar { opacity: 0; pointer-events: none; transition: opacity 2s ease 0.3s; }
+#intro h1, #intro p { transition: opacity 0.9s; }
+#intro.pudar h1, #intro.pudar p { opacity: 0; }
+#nama { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 3; pointer-events: none; text-align: center; color: #1F1204; opacity: 0; transition: opacity 1.4s 0.8s; font-size: clamp(12px, 2.2vmin, 22px); line-height: 1.5; font-weight: 700; padding: 2.4em 3.2em; background: radial-gradient(circle, rgba(255, 240, 200, 0.92) 0%, rgba(255, 240, 200, 0.62) 50%, rgba(255, 240, 200, 0) 72%); }
+body[data-mode="hub"] #nama { opacity: 1; }
+#nama small { display: block; letter-spacing: 0.1em; text-transform: uppercase; font-size: 0.8em; margin-bottom: 8px; }
+#nama ul { list-style: none; margin: 0; padding: 0; }
+#labelHub { display: none; transition: opacity 0.9s; }
+#label { transition: opacity 1.2s; }
+body[data-mode="hub"] #labelHub { display: block; }
+.lbh { position: fixed; left: 0; top: 0; z-index: 3; transform: translate(-50%, 16px); text-align: center; pointer-events: none; text-shadow: 0 0 6px #05081A, 0 0 3px #05081A; }
+.lbh b { display: block; font-size: 13px; font-weight: 600; }
+.lbh small { color: var(--kandidat); font-size: 11px; }
+#kilat { position: fixed; inset: 0; z-index: 6; opacity: 0; pointer-events: none; }
+body.pergi #nama { opacity: 0; transition: none; }
+@keyframes masuk { from { opacity: 0; } to { opacity: 1; } }
+body[data-mode="sistem"] header, body[data-mode="sistem"] .bawah, body[data-mode="sistem"] aside { animation: masuk 1.6s ease 0.4s backwards; }
+body.keluar header, body.keluar .bawah, body.keluar aside { animation: none; opacity: 0; transition: opacity 0.7s; }
+@media (max-width: 800px) {
+  aside { top: auto; left: 12px; right: 12px; bottom: 12px; width: auto; height: 38vh; }
+  .bawah { bottom: calc(38vh + 24px); }
+}
+</style>
+<script type="importmap">
+{ "imports": { "three": "./lib/three.module.min.js", "three/addons/": "./lib/" } }
+</script>
+</head>
+<body data-mode="intro">
+<div id="intro">
+  <h1>PJBL Kelompok 9</h1>
+  <p>Peta layak huni eksoplanet</p>
+  <button id="orb" type="button" aria-label="Mulai menjelajah"></button>
+</div>
+<div id="nama"><small>Kelompok 9</small><ul><li>Febryan Tristha</li><li>Pasha Mahdavikia</li><li>Alya Desna</li><li>Adrian Al Fatah</li></ul></div>
+<div id="labelHub"></div>
+<div id="kilat"></div>
+<header>
+  <h1>Peta 3D layak huni</h1>
+  <p>Seret untuk memutar, gulir untuk zoom, klik planet untuk menyorot dan melihat alasannya. <a href="peta_eksoplanet.html">Versi 2D</a></p>
+  <select id="pilih" aria-label="Pilih sistem bintang"></select>
+</header>
+<div class="bawah">
+  <button id="kembali" type="button">Kembali ke beranda</button>
+  <button id="jeda" type="button">Jeda orbit</button>
+  <button id="semua" type="button">Lihat seluruh sistem</button>
+  <span>Jarak orbit memakai skala akar supaya planet dalam tidak menumpuk.</span>
+</div>
+<aside id="panel" aria-live="polite"></aside>
+<div id="label"></div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/OrbitControls.js";
+
+THREE.ColorManagement.enabled = false;
+
+const K = { fluksMin: 0.35, fluksMax: 1.10, suhuMin: 175, suhuMax: 275, radiusMax: 1.6 };
+const KELAS = { "Kandidat layak huni": "kandidat", "Tidak layak huni": "tidak", "Data tidak lengkap": "data" };
+const TIPE_NAMA = ["Dunia samudra dan daratan", "Dunia lava yang panas", "Dunia es", "Dunia berbatu kering", "Planet raksasa gas atau es"];
+const R0 = 10, R1 = 46;
+
+const $ = (id) => document.getElementById(id);
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const fmt = (x, d) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: d === undefined ? 2 : d }).format(x);
+const isi = (v, teks) => (v == null ? "tidak tercatat" : teks);
+const hash = (s) => { let h = 0; for (const c of String(s)) h = (h * 31 + c.charCodeAt(0)) >>> 0; return h; };
+
+const NOISE = `
+float hs(vec3 p){ p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+float vn(vec3 x){ vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
+  return mix(mix(mix(hs(i), hs(i + vec3(1,0,0)), f.x), mix(hs(i + vec3(0,1,0)), hs(i + vec3(1,1,0)), f.x), f.y),
+             mix(mix(hs(i + vec3(0,0,1)), hs(i + vec3(1,0,1)), f.x), mix(hs(i + vec3(0,1,1)), hs(i + vec3(1,1,1)), f.x), f.y), f.z); }
+float fbm(vec3 p){ float a = 0.5, s = 0.0; for (int i = 0; i < 6; i++) { s += a * vn(p); p = p * 2.03 + 17.1; a *= 0.5; } return s; }
+`;
+
+const VS = `
+varying vec3 vP, vN, vW;
+void main(){ vP = position; vN = normalize(mat3(modelMatrix) * normal); vec4 w = modelMatrix * vec4(position, 1.0); vW = w.xyz; gl_Position = projectionMatrix * viewMatrix * w; }
+`;
+
+const FS_PLANET = `
+uniform int uType; uniform vec3 uC1, uC2, uC3, uC4, uStar; uniform float uSeed, uTime;
+varying vec3 vP, vN, vW;
+${NOISE}
+void main(){
+  vec3 n0 = normalize(vP); vec3 p = n0 * 2.0 + uSeed; float lat = abs(n0.y);
+  vec3 col = uC1; float spec = 0.0, emis = 0.0;
+  if (uType == 0) {
+    float h = fbm(p);
+    if (h < 0.52) { col = mix(uC1, uC2, smoothstep(0.3, 0.52, h)); spec = 1.0; }
+    else { col = mix(uC3, uC4, smoothstep(0.52, 0.78, h)); col = mix(col, vec3(0.95), smoothstep(0.74, 0.9, h) * 0.7); }
+    float ice = smoothstep(0.8, 0.93, lat + (fbm(p * 2.0) - 0.5) * 0.2);
+    col = mix(col, vec3(0.94, 0.97, 1.0), ice); spec *= 1.0 - ice;
+    float cl = smoothstep(0.52, 0.8, fbm(p * 1.7 + vec3(uTime * 0.03, 0.0, 0.0)));
+    col = mix(col, vec3(1.0), cl * 0.85); spec *= 1.0 - cl;
+  } else if (uType == 1) {
+    float h = fbm(p * 1.6); float c = smoothstep(0.0, 0.07, abs(h - 0.5));
+    col = mix(vec3(1.0, 0.4, 0.08), mix(uC1, uC2, fbm(p * 4.0)), c); emis = (1.0 - c) * 1.3;
+  } else if (uType == 2) {
+    col = mix(uC1, uC2, fbm(p * 1.3));
+    float c = smoothstep(0.0, 0.035, abs(fbm(p * 3.0) - 0.5)); col = mix(uC3, col, c); spec = 0.5;
+  } else if (uType == 3) {
+    col = mix(uC1, uC2, smoothstep(0.3, 0.7, fbm(p * 1.4))); col *= 0.7 + 0.6 * fbm(p * 7.0);
+  } else {
+    float w = fbm(vec3(p.x * 2.0, n0.y * 3.0, p.z * 2.0) + uSeed);
+    float b = sin(n0.y * (10.0 + uSeed * 0.1) + w * 5.0) * 0.5 + 0.5;
+    col = mix(uC1, uC2, b);
+    col = mix(col, uC3, smoothstep(0.55, 0.85, fbm(p * 3.0 + vec3(0.0, uTime * 0.01, 0.0))) * 0.55);
+  }
+  vec3 N = normalize(vN), L = normalize(-vW), V = normalize(cameraPosition - vW);
+  float d = pow(max(dot(N, L), 0.0), 0.85);
+  float s = pow(max(dot(N, normalize(L + V)), 0.0), 70.0) * spec * 0.7;
+  gl_FragColor = vec4(col * (d * 1.15 + 0.035) * uStar + vec3(s) + col * emis, 1.0);
+}`;
+
+const FS_ATM = `
+uniform vec3 uAtm; varying vec3 vP, vN, vW;
+void main(){ vec3 N = normalize(vN), V = normalize(cameraPosition - vW), L = normalize(-vW);
+  float f = pow(1.0 - max(dot(N, V), 0.0), 2.5); float l = smoothstep(-0.25, 0.45, dot(N, L)) + 0.08;
+  gl_FragColor = vec4(uAtm * f * l, f * l); }`;
+
+const FS_BINTANG = `
+uniform vec3 uCol; uniform float uTime; varying vec3 vP, vN, vW;
+${NOISE}
+void main(){ vec3 n0 = normalize(vP); float g = fbm(n0 * 4.0 + uTime * 0.05), g2 = fbm(n0 * 9.0 - uTime * 0.08);
+  float mu = max(dot(normalize(vN), normalize(cameraPosition - vW)), 0.0);
+  vec3 c = uCol * (0.75 + 0.7 * g + 0.25 * g2) * (0.55 + 0.45 * pow(mu, 0.6));
+  gl_FragColor = vec4(mix(c, vec3(1.0), 0.25 * pow(mu, 3.0)), 1.0); }`;
+
+const FS_LANGIT = `
+varying vec3 vP; ${NOISE}
+void main(){ vec3 d = normalize(vP); float n = fbm(d * 2.5), m = fbm(d * 5.0 + 7.0);
+  vec3 c = mix(vec3(0.01, 0.015, 0.05), vec3(0.10, 0.05, 0.22), smoothstep(0.45, 0.8, n)) + vec3(0.02, 0.08, 0.14) * smoothstep(0.5, 0.85, m) * 0.8;
+  gl_FragColor = vec4(c, 1.0); }`;
+
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+document.body.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(50, 1, 0.1, 2000);
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.enablePan = false;
+controls.minDistance = 2.5;
+controls.maxDistance = 170;
+const uWaktu = { value: 0 };
+const ZERO = new THREE.Vector3();
+let mode = "intro", trans = false, tween = null, muncul = null, hubAsal = null, hub = null, hubSat = null, hubItem = [], hubHover = false, rbSistem = 3;
+
+function ukuran() {
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  camera.aspect = window.innerWidth / window.innerHeight;
+  camera.updateProjectionMatrix();
+}
+window.addEventListener("resize", ukuran);
+ukuran();
+
+scene.add(new THREE.Mesh(new THREE.SphereGeometry(600, 48, 32), new THREE.ShaderMaterial({ vertexShader: VS, fragmentShader: FS_LANGIT, side: THREE.BackSide, depthWrite: false })));
+(function bintangLatar() {
+  const n = 2500, pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const u = Math.random() * 2 - 1, a = Math.random() * Math.PI * 2, s = Math.sqrt(1 - u * u);
+    pos.set([450 * s * Math.cos(a), 450 * u, 450 * s * Math.sin(a)], i * 3);
+  }
+  const g = new THREE.BufferGeometry();
+  g.setAttribute("position", new THREE.BufferAttribute(pos, 3));
+  scene.add(new THREE.Points(g, new THREE.PointsMaterial({ color: 0xffffff, size: 1.3, sizeAttenuation: false, transparent: true, opacity: 0.8 })));
+})();
+
+const texGlow = (() => {
+  const c = document.createElement("canvas");
+  c.width = c.height = 256;
+  const x = c.getContext("2d"), g = x.createRadialGradient(128, 128, 0, 128, 128, 128);
+  g.addColorStop(0, "rgba(255,255,255,0.9)");
+  g.addColorStop(0.25, "rgba(255,255,255,0.35)");
+  g.addColorStop(1, "rgba(255,255,255,0)");
+  x.fillStyle = g;
+  x.fillRect(0, 0, 256, 256);
+  return new THREE.CanvasTexture(c);
+})();
+
+function warnaBintang(t) {
+  if (!t) return "#FFE08A";
+  return t < 3000 ? "#FF6A3D" : t < 4000 ? "#FF9A4D" : t < 5200 ? "#FFC261" : t < 6000 ? "#FFE08A" : "#FFF4D2";
+}
+
+function zona(b) {
+  const L = b.st_rad * b.st_rad * Math.pow(b.st_teff / 5772, 4);
+  return { dalam: Math.sqrt(L / K.fluksMax), luar: Math.sqrt(L / K.fluksMin) };
+}
+
+function skala(a, aMin, aMax) {
+  if (!(aMax > aMin)) return (R0 + R1) / 2;
+  return Math.min(R0 + (R1 - R0) * Math.sqrt(Math.max((a - aMin) / (aMax - aMin), 0)), R1 + 4);
+}
+
+function jenis(p) {
+  const r = p.pl_rade, t = p.pl_eqt;
+  if (p.status === "Kandidat layak huni") return 0;
+  if (r == null) return 3;
+  if (r > 1.6) return 4;
+  if (t != null && t > 700) return 1;
+  if (t != null && t < 175) return 2;
+  return 3;
+}
+
+function paleta(p, tipe) {
+  const e = p.pl_eqt, r = p.pl_rade;
+  if (tipe === 0) return { c: ["#062a63", "#2a7fc4", "#3f7d3a", "#9a7d4e"], atm: "#6fb4ff" };
+  if (tipe === 1) return { c: ["#1a0d0a", "#5a2a1a", "#000000", "#000000"], atm: "#ff7a30" };
+  if (tipe === 2) return { c: ["#cfe6ff", "#8fb6e0", "#35567e", "#ffffff"], atm: "#a8d4ff" };
+  if (tipe === 3) return r == null ? { c: ["#6b7488", "#4a5266", "#000000", "#000000"], atm: "#8190B8" } : { c: ["#b5835a", "#6e4a35", "#000000", "#000000"], atm: "#d9a070" };
+  if (e != null && e > 1500) return { c: ["#20120d", "#6b2a16", "#ff7a2a", "#000000"], atm: "#ff8a40" };
+  if (e != null && e > 800) return { c: ["#c0794a", "#f0cfa0", "#7a4328", "#000000"], atm: "#ffb070" };
+  if (r <= 4) return { c: ["#3f9ab8", "#2a6e9e", "#a8e0ea", "#000000"], atm: "#7fd0ea" };
+  if (e != null && e < 275) return { c: ["#5f9fd8", "#2f5fae", "#bfe3f6", "#000000"], atm: "#7fb4ff" };
+  return { c: ["#d8bf94", "#a67c52", "#f3e6c9", "#000000"], atm: "#e8c890" };
+}
+
+let DATA = {}, daftar = [], sistem = null, terpilih = null;
+let jeda = false, waktu = 0, animZoom = 0, wantDist = 100, jarakAwal = 100, ringkas = {};
+const meshes = [];
+const ray = new THREE.Raycaster();
+const mouse = new THREE.Vector2();
+
+function bangun(nama) {
+  if (sistem) {
+    scene.remove(sistem);
+    sistem.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+  }
+  sistem = new THREE.Group();
+  scene.add(sistem);
+  daftar = [];
+  meshes.length = 0;
+  terpilih = null;
+  $("label").replaceChildren();
+
+  const urut = DATA[nama].slice().sort((a, b) => (a.pl_orbsmax == null ? 1e9 : a.pl_orbsmax) - (b.pl_orbsmax == null ? 1e9 : b.pl_orbsmax));
+  const jarak = urut.map((p) => p.pl_orbsmax).filter((v) => v > 0);
+  const aMin = Math.min(...jarak), aMax = Math.max(...jarak);
+  const b = urut.find((p) => p.st_rad > 0 && p.st_teff > 0);
+  const warna = warnaBintang(b ? b.st_teff : null);
+  const rb = 2.6 + 1.4 * Math.sqrt(Math.min(b ? b.st_rad : 1, 3));
+  rbSistem = rb;
+  const tint = new THREE.Color(warna).lerp(new THREE.Color("#ffffff"), 0.6);
+
+  sistem.add(new THREE.Mesh(new THREE.SphereGeometry(rb, 64, 48), new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(warna) }, uTime: uWaktu }, vertexShader: VS, fragmentShader: FS_BINTANG })));
+  sistem.add(glowSprite(warna, rb * 10));
+
+  if (b && jarak.length) {
+    const z = zona(b), rd = skala(z.dalam, aMin, aMax), rl = skala(z.luar, aMin, aMax);
+    const ring = new THREE.Mesh(new THREE.RingGeometry(Math.min(rd, rl), Math.max(rd, rl) + 0.01, 160), new THREE.MeshBasicMaterial({ color: 0xF5B841, transparent: true, opacity: 0.17, side: THREE.DoubleSide, depthWrite: false }));
+    ring.rotation.x = -Math.PI / 2;
+    sistem.add(ring);
+  }
+
+  const tanpa = urut.filter((p) => !(p.pl_orbsmax > 0));
+  let kT = 0;
+  urut.forEach((p, i) => {
+    const tipe = jenis(p), pal = paleta(p, tipe), seed = hash(p.pl_name) % 97;
+    const rv = Math.min(Math.max(0.28 + 0.22 * Math.sqrt(p.pl_rade > 0 ? p.pl_rade : 1), 0.4), 1.7);
+    const pivot = new THREE.Group();
+    const mesh = new THREE.Mesh(new THREE.SphereGeometry(rv, 64, 48), new THREE.ShaderMaterial({
+      uniforms: { uType: { value: tipe }, uC1: { value: new THREE.Color(pal.c[0]) }, uC2: { value: new THREE.Color(pal.c[1]) }, uC3: { value: new THREE.Color(pal.c[2]) }, uC4: { value: new THREE.Color(pal.c[3]) }, uSeed: { value: seed }, uTime: uWaktu, uStar: { value: tint } },
+      vertexShader: VS, fragmentShader: FS_PLANET,
+    }));
+    mesh.rotation.z = 0.2 + (seed % 10) * 0.03;
+    pivot.add(mesh);
+    pivot.add(new THREE.Mesh(new THREE.SphereGeometry(rv * 1.09, 48, 32), new THREE.ShaderMaterial({ uniforms: { uAtm: { value: new THREE.Color(pal.atm) } }, vertexShader: VS, fragmentShader: FS_ATM, transparent: true, blending: THREE.AdditiveBlending, depthWrite: false })));
+    sistem.add(pivot);
+
+    const fixed = !(p.pl_orbsmax > 0);
+    const r = fixed ? R1 + 9 : skala(p.pl_orbsmax, aMin, aMax);
+    const theta0 = fixed ? Math.PI / 2 + (kT++ - (tanpa.length - 1) / 2) * 0.3 : i * 2.399;
+    let orbit = null;
+    if (!fixed) {
+      const pts = [];
+      for (let k = 0; k <= 180; k++) { const a = (k / 180) * Math.PI * 2; pts.push(new THREE.Vector3(r * Math.cos(a), 0, r * Math.sin(a))); }
+      orbit = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), new THREE.LineBasicMaterial({ color: 0xE9C987, transparent: true, opacity: 0.3 }));
+      sistem.add(orbit);
+    }
+    const kelas = KELAS[p.status] || "data";
+    const el = document.createElement("div");
+    el.className = "lbl " + kelas;
+    el.textContent = p.pl_name;
+    $("label").appendChild(el);
+
+    const per = p.pl_orbper > 0 ? p.pl_orbper : 100;
+    const o = { p, pivot, mesh, rv, r, theta0, fixed, orbit, el, kelas, tipe, omega: 0.35 / Math.pow(per, 0.35), spin: 0.15 + (seed % 7) * 0.03 };
+    mesh.userData.o = o;
+    meshes.push(mesh);
+    daftar.push(o);
+  });
+
+  const rMax = Math.max(12, ...daftar.map((o) => o.r));
+  const haze = glowSprite(warna, rMax * 2.8);
+  haze.material.opacity = 0.5;
+  sistem.add(haze);
+  jarakAwal = rMax * 2 + 8;
+  wantDist = jarakAwal;
+  camera.position.set(0, jarakAwal * 0.45, jarakAwal * 0.9);
+  controls.target.set(0, 0, 0);
+  ringkas = { nama, b, jumlah: urut.length, kandidat: urut.filter((p) => p.status === "Kandidat layak huni").length, tanpa: tanpa.length };
+  panel();
+}
+
+function pilih(o) {
+  terpilih = o === terpilih ? null : o;
+  daftar.forEach((d) => { if (d.orbit) d.orbit.material.opacity = d === terpilih ? 0.85 : 0.3; });
+  wantDist = terpilih ? Math.max(terpilih.rv * 6, 4) : jarakAwal;
+  animZoom = 1.8;
+  panel();
+}
+
+function panel() {
+  const el = $("panel");
+  if (!terpilih) {
+    const b = ringkas.b;
+    el.innerHTML = "<h2>" + esc(ringkas.nama) + "</h2>" +
+      "<p>" + ringkas.jumlah + " planet, " + ringkas.kandidat + " di antaranya kandidat layak huni. " +
+      (b ? "Bintang induk bersuhu " + fmt(b.st_teff, 0) + " K dengan radius " + fmt(b.st_rad) + " kali Matahari." : "Data bintang induk tidak tercatat, jadi zona layak huni tidak digambar.") + "</p>" +
+      (ringkas.tanpa ? '<p class="muted">' + ringkas.tanpa + " planet tanpa data orbit ditaruh diam di tepi luar sistem.</p>" : "") +
+      '<ul class="legenda"><li class="kandidat"><i></i>Kandidat layak huni</li><li class="tidak"><i></i>Tidak layak huni</li><li class="data"><i></i>Data tidak lengkap</li></ul>' +
+      '<p class="muted">Cincin kuning transparan adalah zona layak huni. Batas: fluks ' + fmt(K.fluksMin) + " sampai " + fmt(K.fluksMax) + " kali Bumi, suhu setimbang " + K.suhuMin + " sampai " + K.suhuMax + " K, radius paling besar " + fmt(K.radiusMax) + " kali Bumi. Sumber: NASA Exoplanet Archive, diunduh 28 November 2026.</p>";
+    return;
+  }
+  const p = terpilih.p;
+  const alasan = String(p.alasan).split("; ").map((a) => "<li>" + esc(a).replace(/(\d)\.(\d)/g, "$1,$2") + "</li>").join("");
+  el.innerHTML = '<div class="' + terpilih.kelas + '"><h2>' + esc(p.pl_name) + '</h2><span class="chip"><i></i>' + esc(p.status) + "</span></div>" +
+    "<ul>" + alasan + "</ul>" +
+    "<dl><dt>Radius</dt><dd>" + isi(p.pl_rade, fmt(p.pl_rade) + " kali Bumi") + "</dd>" +
+    "<dt>Jarak dari bintang</dt><dd>" + isi(p.pl_orbsmax, fmt(p.pl_orbsmax, 3) + " AU") + "</dd>" +
+    "<dt>Waktu satu orbit</dt><dd>" + isi(p.pl_orbper, fmt(p.pl_orbper) + " hari") + "</dd>" +
+    "<dt>Tampilan 3D</dt><dd>" + (p.pl_rade == null ? "Tekstur netral" : TIPE_NAMA[terpilih.tipe]) + "</dd></dl>" +
+    '<p class="muted">Tekstur adalah ilustrasi yang dipilih dari radius dan suhu setimbang, bukan foto atau hasil pengamatan. Rupa permukaan planet ini sebenarnya belum diketahui.</p>';
+}
+
+let downX = 0, downY = 0;
+function sorot(e) {
+  mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(meshes)[0];
+  return hit ? hit.object.userData.o : null;
+}
+renderer.domElement.addEventListener("pointerdown", (e) => { downX = e.clientX; downY = e.clientY; });
+renderer.domElement.addEventListener("pointerup", (e) => {
+  if (Math.hypot(e.clientX - downX, e.clientY - downY) > 5) return;
+  if (mode === "hub") { const h = sorotHub(e); if (h) masukSistem(h); return; }
+  if (mode !== "sistem") return;
+  const o = sorot(e);
+  if (o) pilih(o);
+});
+renderer.domElement.addEventListener("pointermove", (e) => {
+  if (mode === "hub") { hubHover = !!sorotHub(e); renderer.domElement.style.cursor = hubHover ? "pointer" : "default"; return; }
+  renderer.domElement.style.cursor = sorot(e) ? "pointer" : "grab";
+});
+window.addEventListener("keydown", (e) => { if (e.key === "Escape" && terpilih) pilih(terpilih); });
+$("semua").addEventListener("click", () => { if (terpilih) pilih(terpilih); else { wantDist = jarakAwal; animZoom = 1.8; } });
+$("jeda").addEventListener("click", () => { jeda = !jeda; $("jeda").textContent = jeda ? "Putar orbit" : "Jeda orbit"; });
+$("pilih").addEventListener("change", (e) => { hubAsal = hubItem.find((i) => i.nama === e.target.value) || hubAsal; bangun(e.target.value); });
+
+let terakhir = performance.now();
+const tmp = new THREE.Vector3();
+function loop(now) {
+  const dt = Math.min((now - terakhir) / 1000, 0.1);
+  terakhir = now;
+  if (!jeda) waktu += dt;
+  uWaktu.value = waktu;
+  daftar.forEach((o) => {
+    const th = o.theta0 + (o.fixed ? 0 : o.omega * waktu);
+    o.pivot.position.set(o.r * Math.cos(th), 0, o.r * Math.sin(th));
+    o.mesh.rotation.y = waktu * o.spin;
+  });
+  if (tween) jalankanTween();
+  else if (mode === "sistem") {
+    const sebelum = controls.target.clone();
+    controls.target.lerp(terpilih ? terpilih.pivot.position : ZERO, 0.1);
+    camera.position.add(controls.target.clone().sub(sebelum));
+    if (animZoom > 0) {
+      animZoom -= dt;
+      const off = camera.position.clone().sub(controls.target);
+      off.setLength(off.length() + (wantDist - off.length()) * 0.07);
+      camera.position.copy(controls.target).add(off);
+    }
+  }
+  if (mode !== "sistem") hubTick(dt);
+  controls.update();
+  renderer.render(scene, camera);
+  daftar.forEach((o) => {
+    tmp.copy(o.pivot.position).add(new THREE.Vector3(0, o.rv * 1.5, 0)).project(camera);
+    o.el.style.display = tmp.z > 1 ? "none" : "block";
+    o.el.style.left = (tmp.x * 0.5 + 0.5) * window.innerWidth + "px";
+    o.el.style.top = (-tmp.y * 0.5 + 0.5) * window.innerHeight + "px";
+  });
+  requestAnimationFrame(loop);
+}
+
+const wp = new THREE.Vector3();
+const pusatBola = new THREE.Sphere(new THREE.Vector3(), 8.6), sinar = new THREE.Ray(), titik = new THREE.Vector3();
+const easeIO = (u) => (u < 0.5 ? 4 * u * u * u : 1 - Math.pow(-2 * u + 2, 3) / 2);
+const easeOut = (u) => 1 - Math.pow(1 - u, 3);
+
+function poseHub() {
+  const d = Math.max(52, 74 / camera.aspect);
+  camera.position.set(0, d * 0.42, d);
+  controls.target.set(0, 0, 0);
+}
+
+function glowSprite(warna, ukuranGlow) {
+  const g = new THREE.Sprite(new THREE.SpriteMaterial({ map: texGlow, color: warna, blending: THREE.AdditiveBlending, depthWrite: false, transparent: true }));
+  g.scale.setScalar(ukuranGlow);
+  return g;
+}
+
+function bangunHub(nama) {
+  hub = new THREE.Group();
+  hubSat = new THREE.Group();
+  hub.add(hubSat);
+  scene.add(hub);
+  hub.add(new THREE.Mesh(new THREE.SphereGeometry(8, 64, 48), new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color("#FFD27A") }, uTime: uWaktu }, vertexShader: VS, fragmentShader: FS_BINTANG })));
+  hub.add(glowSprite(0xF5B841, 70));
+  const dalam = Math.min(6, nama.length);
+  nama.forEach((n, i) => {
+    const luar = i >= dalam;
+    const k = luar ? i - dalam : i, jml = luar ? nama.length - dalam : dalam;
+    const a = (k / jml) * Math.PI * 2 + (luar ? 0.5 : 0), r = luar ? 31 : 20;
+    const pos = new THREE.Vector3(r * Math.cos(a), ((hash(n) % 7) - 3) * 0.9, r * Math.sin(a));
+    const b = DATA[n].find((p) => p.st_rad > 0 && p.st_teff > 0);
+    const warna = warnaBintang(b ? b.st_teff : null);
+    const kand = DATA[n].filter((p) => p.status === "Kandidat layak huni").length;
+    const rs = 1.1 + 0.35 * Math.sqrt(Math.min(b ? b.st_rad : 1, 3));
+    const bola = new THREE.Mesh(new THREE.SphereGeometry(rs, 48, 32), new THREE.ShaderMaterial({ uniforms: { uCol: { value: new THREE.Color(warna) }, uTime: uWaktu }, vertexShader: VS, fragmentShader: FS_BINTANG }));
+    bola.position.copy(pos);
+    const gl = glowSprite(warna, rs * 8);
+    gl.position.copy(pos);
+    const garis = new THREE.Line(new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(), pos]), new THREE.LineBasicMaterial({ color: 0xF5B841, transparent: true, opacity: 0.22 }));
+    hubSat.add(bola, gl, garis);
+    const el = document.createElement("div");
+    el.className = "lbh";
+    el.innerHTML = "<b>" + esc(n) + "</b><small>" + kand + " kandidat</small>";
+    $("labelHub").appendChild(el);
+    const item = { nama: n, mesh: bola, el, warna };
+    bola.userData.item = item;
+    hubItem.push(item);
+  });
+  controls.enabled = false;
+  poseHub();
+}
+
+function sorotHub(e) {
+  mouse.set((e.clientX / window.innerWidth) * 2 - 1, -(e.clientY / window.innerHeight) * 2 + 1);
+  ray.setFromCamera(mouse, camera);
+  const hit = ray.intersectObjects(hubItem.map((i) => i.mesh))[0];
+  return hit ? hit.object.userData.item : null;
+}
+
+function tertutup(p) {
+  sinar.origin.copy(camera.position);
+  sinar.direction.copy(p).sub(camera.position);
+  const jarak = sinar.direction.length();
+  sinar.direction.normalize();
+  const k = sinar.intersectSphere(pusatBola, titik);
+  return !!k && camera.position.distanceTo(k) < jarak;
+}
+
+function geser(dariPos, kePos, dariT, keT, dur, ease, onTick, selesai) {
+  tween = { t0: performance.now(), dur, dariPos: dariPos.clone(), kePos: kePos.clone(), dariT: dariT.clone(), keT: keT.clone(), ease, onTick, selesai };
+}
+
+function jalankanTween() {
+  const t = tween;
+  const u = Math.min((performance.now() - t.t0) / t.dur, 1), e = t.ease(u);
+  camera.position.lerpVectors(t.dariPos, t.kePos, e);
+  controls.target.lerpVectors(t.dariT, t.keT, e);
+  if (t.onTick) t.onTick(u);
+  if (u >= 1) { tween = null; if (t.selesai) t.selesai(); }
+}
+
+function hubTick(dt) {
+  if (!hub) return;
+  if (muncul) {
+    const u = Math.min(Math.max((performance.now() - muncul.t0) / muncul.dur, 0), 1);
+    hubSat.scale.setScalar(0.05 + 0.95 * easeOut(u));
+    if (u >= 1) muncul = null;
+  }
+  if (!trans && !hubHover) hubSat.rotation.y += dt * 0.05;
+  hubItem.forEach((it) => {
+    it.mesh.getWorldPosition(wp);
+    const tutup = tertutup(wp);
+    wp.project(camera);
+    it.el.style.display = wp.z > 1 || tutup ? "none" : "block";
+    it.el.style.left = (wp.x * 0.5 + 0.5) * window.innerWidth + "px";
+    it.el.style.top = (-wp.y * 0.5 + 0.5) * window.innerHeight + "px";
+  });
+}
+
+function masukLobi() {
+  const orb = $("orb"), intro = $("intro");
+  const r = orb.getBoundingClientRect();
+  const dx = window.innerWidth / 2 - (r.left + r.width / 2), dy = window.innerHeight / 2 - (r.top + r.height / 2);
+  const jarak = camera.position.length();
+  const rPx = (8 / Math.sqrt(jarak * jarak - 64)) / Math.tan(THREE.MathUtils.degToRad(camera.fov / 2)) * (window.innerHeight / 2);
+  orb.style.animation = "none";
+  orb.style.transition = "transform 2.2s cubic-bezier(0.4, 0, 0.2, 1), opacity 1.2s ease 1s";
+  orb.style.transform = "translate(" + dx + "px, " + dy + "px) scale(" + Math.max(rPx / 48, 1) + ")";
+  orb.style.opacity = "0";
+  intro.classList.add("pudar");
+  hubSat.scale.setScalar(0.05);
+  muncul = { t0: performance.now() + 300, dur: 2600 };
+  $("labelHub").style.opacity = "0";
+  mode = "hub";
+  document.body.dataset.mode = "hub";
+  setTimeout(() => { $("labelHub").style.opacity = "1"; }, 1700);
+  setTimeout(() => { intro.style.display = "none"; trans = false; }, 2500);
+}
+
+function masukSistem(it) {
+  if (trans || mode !== "hub") return;
+  trans = true;
+  document.body.classList.add("pergi");
+  hubAsal = it;
+  const p = it.mesh.getWorldPosition(new THREE.Vector3());
+  const akhir = p.clone().add(camera.position.clone().sub(p).setLength(5));
+  const k = $("kilat");
+  k.style.background = "#05081A";
+  k.style.transition = "none";
+  k.style.opacity = "0";
+  $("labelHub").style.opacity = "0";
+  geser(camera.position, akhir, controls.target, p, 2000, easeIO, (u) => { k.style.opacity = String(Math.min(Math.max((u - 0.6) / 0.4, 0), 1)); }, selesaiMasuk);
+}
+
+function selesaiMasuk() {
+  hub.visible = false;
+  mode = "sistem";
+  document.body.dataset.mode = "sistem";
+  $("pilih").value = hubAsal.nama;
+  bangun(hubAsal.nama);
+  const akhirPos = camera.position.clone(), akhirT = controls.target.clone();
+  camera.position.copy(akhirPos).setLength(rbSistem * 3.6);
+  controls.enabled = false;
+  const lb = $("label");
+  lb.style.opacity = "0";
+  setTimeout(() => { lb.style.opacity = "1"; }, 1500);
+  const k = $("kilat");
+  void k.offsetWidth;
+  k.style.transition = "opacity 1.8s ease";
+  k.style.opacity = "0";
+  geser(camera.position, akhirPos, ZERO, akhirT, 2800, easeOut, null, () => { controls.enabled = true; trans = false; });
+}
+
+function buangSistem() {
+  if (sistem) {
+    scene.remove(sistem);
+    sistem.traverse((o) => { if (o.geometry) o.geometry.dispose(); if (o.material) o.material.dispose(); });
+    sistem = null;
+  }
+  daftar = [];
+  meshes.length = 0;
+  terpilih = null;
+  $("label").replaceChildren();
+}
+
+function kembali() {
+  if (mode !== "sistem" || trans) return;
+  trans = true;
+  controls.enabled = false;
+  document.body.classList.add("keluar");
+  $("label").style.opacity = "0";
+  const akhir = camera.position.length() > 0.5 ? camera.position.clone().setLength(rbSistem * 3.6) : new THREE.Vector3(0, 0, rbSistem * 3.6);
+  const k = $("kilat");
+  k.style.background = "#05081A";
+  k.style.transition = "none";
+  geser(camera.position, akhir, controls.target, ZERO, 1700, easeIO, (u) => { k.style.opacity = String(Math.min(Math.max((u - 0.55) / 0.45, 0), 1)); }, kembaliKeLobi);
+}
+
+function kembaliKeLobi() {
+  buangSistem();
+  document.body.classList.remove("keluar");
+  setTimeout(() => { document.body.classList.remove("pergi"); }, 1200);
+  hub.visible = true;
+  mode = "hub";
+  document.body.dataset.mode = "hub";
+  poseHub();
+  const akhirPos = camera.position.clone(), akhirT = controls.target.clone();
+  const p = hubAsal ? hubAsal.mesh.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3();
+  camera.position.copy(p).add(akhirPos.clone().sub(p).setLength(5));
+  controls.target.copy(p);
+  const k = $("kilat");
+  void k.offsetWidth;
+  k.style.transition = "opacity 1.8s ease";
+  k.style.opacity = "0";
+  setTimeout(() => { $("labelHub").style.opacity = "1"; }, 1600);
+  geser(camera.position, akhirPos, controls.target, akhirT, 2800, easeOut, null, () => { trans = false; });
+}
+
+$("kembali").addEventListener("click", kembali);
+$("orb").addEventListener("click", () => {
+  if (!hub || mode !== "intro" || trans) return;
+  trans = true;
+  masukLobi();
+});
+window.addEventListener("resize", () => { if (mode !== "sistem" && !trans && hub) poseHub(); });
+
+async function mulai() {
+  try {
+    const res = await fetch("planet_per_sistem.json");
+    if (!res.ok) throw new Error(String(res.status));
+    DATA = await res.json();
+  } catch (e) {
+    document.querySelector("#intro p").textContent = "Data belum bisa dimuat. Buka lewat Live Server dan pastikan planet_per_sistem.json serta folder lib ada di folder yang sama dengan berkas HTML.";
+    return;
+  }
+  const jumlahK = (n) => DATA[n].filter((p) => p.status === "Kandidat layak huni").length;
+  const nama = Object.keys(DATA).filter((n) => jumlahK(n) > 0).sort((a, b) => jumlahK(b) - jumlahK(a) || a.localeCompare(b));
+  $("pilih").innerHTML = nama.map((n) => '<option value="' + esc(n) + '">' + esc(n) + " (" + DATA[n].length + " planet, " + jumlahK(n) + " kandidat)</option>").join("");
+  bangunHub(nama);
+  requestAnimationFrame(loop);
+}
+mulai();
+</script>
+</body>
+</html>

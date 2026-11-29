@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Peta layak huni eksoplanet</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --tinta: #070B1E;
+  --panel: #0E1430;
+  --garis: #26315F;
+  --teks: #EEF1FF;
+  --lembut: #9BA9D8;
+  --kandidat: #F5B841;
+  --tidak: #FF7A6B;
+  --data: #8190B8;
+  --judul: "Fraunces", Georgia, serif;
+  --badan: "Figtree", "Segoe UI", system-ui, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; min-height: 100%; }
+body {
+  background: var(--tinta);
+  color: var(--teks);
+  font-family: var(--badan);
+  font-size: 15px;
+  line-height: 1.5;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+header { padding: 22px 28px 6px; }
+h1 {
+  font-family: var(--judul);
+  font-weight: 600;
+  font-size: clamp(24px, 3.2vw, 34px);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  margin: 0 0 6px;
+}
+header p { margin: 0; color: var(--lembut); max-width: 60ch; }
+header a { color: var(--kandidat); }
+.tabs { display: flex; flex-wrap: wrap; gap: 8px; padding: 14px 28px 14px; }
+.tab {
+  font: inherit;
+  color: var(--lembut);
+  background: transparent;
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  padding: 7px 16px;
+  cursor: pointer;
+  text-align: left;
+  line-height: 1.3;
+}
+.tab:hover { color: var(--teks); border-color: var(--lembut); }
+.tab[aria-pressed="true"] {
+  color: var(--teks);
+  border-color: var(--kandidat);
+  background: rgba(245, 184, 65, 0.12);
+}
+.tab small { display: block; font-size: 12px; color: var(--lembut); }
+.tab:focus-visible, .jeda:focus-visible { outline: 2px solid var(--kandidat); outline-offset: 2px; }
+main {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 380px;
+  min-height: 0;
+}
+.panggung {
+  position: relative;
+  min-height: 460px;
+  background: radial-gradient(ellipse at 50% 50%, #141D47 0%, #0A1030 58%, #070B1E 100%);
+  overflow: hidden;
+}
+.panggung svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.orbit { fill: none; stroke: #9BA9D8; stroke-opacity: 0.2; stroke-width: 1; }
+.orbit.aktif { stroke-opacity: 0.65; }
+.zona { fill: rgba(245, 184, 65, 0.1); stroke: #F5B841; stroke-opacity: 0.45; stroke-dasharray: 4 6; fill-rule: evenodd; }
+.label-zona { font: 500 12px var(--badan); fill: #F5B841; text-anchor: middle; paint-order: stroke; stroke: #0A1030; stroke-width: 3px; stroke-linejoin: round; }
+.planet { cursor: pointer; outline: none; }
+.planet .cincin { fill: none; stroke: #EEF1FF; stroke-width: 1.5; stroke-dasharray: 3 3; opacity: 0; }
+.planet:hover .cincin { opacity: 0.55; }
+.planet.terpilih .cincin, .planet:focus-visible .cincin { opacity: 1; }
+.huruf { font: 600 12px var(--badan); fill: #EEF1FF; text-anchor: middle; paint-order: stroke; stroke: #070B1E; stroke-width: 3px; stroke-linejoin: round; pointer-events: none; }
+.tip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--panel);
+  border: 1px solid var(--garis);
+  border-radius: 8px;
+  padding: 6px 10px;
+  font-size: 13px;
+  line-height: 1.35;
+  opacity: 0;
+  transform: translate(12px, -110%);
+}
+.tip.tampil { opacity: 1; }
+.tip span { display: block; color: var(--lembut); font-size: 12px; }
+.kontrol {
+  position: absolute;
+  left: 20px; right: 20px; bottom: 14px;
+  display: flex; align-items: center; gap: 16px;
+  color: var(--lembut);
+  font-size: 13px;
+}
+.jeda {
+  font: inherit;
+  color: var(--teks);
+  background: rgba(14, 20, 48, 0.8);
+  border: 1px solid var(--garis);
+  border-radius: 999px;
+  padding: 5px 14px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.jeda:hover { border-color: var(--lembut); }
+aside {
+  background: var(--panel);
+  border-left: 1px solid var(--garis);
+  padding: 26px 26px 30px;
+  overflow-y: auto;
+}
+aside h2 {
+  font-family: var(--judul);
+  font-weight: 600;
+  font-size: 28px;
+  line-height: 1.15;
+  margin: 0 0 12px;
+}
+aside p { margin: 0 0 14px; max-width: 52ch; }
+.muted { color: var(--lembut); }
+.legenda { list-style: none; margin: 18px 0; padding: 0; display: grid; gap: 12px; }
+.legenda li { display: grid; grid-template-columns: 14px 1fr; gap: 10px; align-items: start; }
+.legenda i { width: 12px; height: 12px; border-radius: 50%; margin-top: 5px; }
+.legenda b { display: block; font-weight: 600; }
+.legenda span { color: var(--lembut); font-size: 14px; }
+.kandidat { --w: var(--kandidat); }
+.tidak { --w: var(--tidak); }
+.data { --w: var(--data); }
+.legenda i, .titik { background: var(--w); }
+.chip {
+  display: inline-flex; align-items: center; gap: 8px;
+  padding: 3px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--w);
+  color: var(--w);
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 14px;
+}
+.chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--w); }
+.gauge { margin: 20px 0 4px; }
+.gauge-atas { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.gauge-atas span { color: var(--lembut); }
+.gauge-atas strong { font-weight: 600; }
+.bar { position: relative; height: 8px; border-radius: 99px; background: #1C2650; margin: 14px 0 8px; }
+.bar.kosong { background: repeating-linear-gradient(45deg, #1C2650 0 6px, #232E5E 6px 12px); }
+.bar .area { position: absolute; top: -3px; bottom: -3px; background: rgba(245, 184, 65, 0.25); border: 1px solid #F5B841; border-radius: 4px; }
+.bar .titik { position: absolute; top: 50%; width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--panel); transform: translate(-50%, -50%); }
+.gauge-bawah { display: flex; justify-content: space-between; font-size: 12px; color: var(--lembut); }
+.gauge-ket { font-size: 12px; color: var(--lembut); margin: 4px 0 0; }
+dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; margin: 22px 0 0; }
+dt { color: var(--lembut); }
+dd { margin: 0; text-align: right; font-weight: 500; }
+.catatan { margin-top: 24px; padding-top: 16px; border-top: 1px solid var(--garis); font-size: 13px; color: var(--lembut); }
+@media (max-width: 900px) {
+  main { grid-template-columns: 1fr; }
+  .panggung { min-height: 0; aspect-ratio: 1 / 1; }
+  aside { border-left: none; border-top: 1px solid var(--garis); }
+  header, .tabs { padding-left: 18px; padding-right: 18px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Peta layak huni eksoplanet</h1>
+  <p>Hanya sistem yang punya kandidat layak huni yang ditampilkan. Klik planet untuk melihat alasannya. <a href="peta_eksoplanet_3d.html">Lihat versi 3D</a>.</p>
+</header>
+<nav class="tabs" id="tabs" aria-label="Pilih sistem bintang"></nav>
+<main>
+  <section class="panggung" id="panggung" aria-label="Peta orbit planet">
+    <svg id="peta" viewBox="-360 -360 720 720" preserveAspectRatio="xMidYMid meet" role="group">
+      <defs>
+        <radialGradient id="gKandidat" cx="0.35" cy="0.3" r="0.85">
+          <stop offset="0" stop-color="#FFE7A8"/><stop offset="0.55" stop-color="#F5B841"/><stop offset="1" stop-color="#B7801C"/>
+        </radialGradient>
+        <radialGradient id="gTidak" cx="0.35" cy="0.3" r="0.85">
+          <stop offset="0" stop-color="#FFC9C0"/><stop offset="0.55" stop-color="#FF7A6B"/><stop offset="1" stop-color="#A8443A"/>
+        </radialGradient>
+        <radialGradient id="gData" cx="0.35" cy="0.3" r="0.85">
+          <stop offset="0" stop-color="#CDD6F2"/><stop offset="0.55" stop-color="#8190B8"/><stop offset="1" stop-color="#4C5A80"/>
+        </radialGradient>
+        <radialGradient id="gBintang" cx="0.5" cy="0.5" r="0.5">
+          <stop offset="0" stop-color="#FFFFFF"/><stop id="bintangWarna" offset="0.75" stop-color="#FFE08A"/><stop offset="1" stop-color="#FFE08A"/>
+        </radialGradient>
+        <radialGradient id="gAura" cx="0.5" cy="0.5" r="0.5">
+          <stop id="auraWarna" offset="0" stop-color="#FFE08A" stop-opacity="0.45"/><stop id="auraWarna2" offset="1" stop-color="#FFE08A" stop-opacity="0"/>
+        </radialGradient>
+        <filter id="pendar" x="-100%" y="-100%" width="300%" height="300%">
+          <feGaussianBlur stdDeviation="5" result="b"/>
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g id="lapis-latar"></g>
+      <g id="lapis-zona"></g>
+      <g id="lapis-orbit"></g>
+      <g id="lapis-bintang"></g>
+      <g id="lapis-planet"></g>
+    </svg>
+    <div class="tip" id="tip"></div>
+    <div class="kontrol">
+      <button class="jeda" id="jeda" type="button" aria-pressed="false">Jeda orbit</button>
+      <span>Jarak orbit digambar dengan skala akar supaya planet dalam tidak menumpuk.</span>
+    </div>
+  </section>
+  <aside id="panel" aria-live="polite"><div id="isi-panel"></div></aside>
+</main>
+<script>
+(function () {
+  "use strict";
+
+  // Batas sama dengan olah_data.py supaya hasilnya konsisten.
+  const KRITERIA = { fluksMin: 0.35, fluksMax: 1.10, suhuMin: 175, suhuMax: 275, radiusMax: 1.6 };
+
+  const NS = "http://www.w3.org/2000/svg";
+  const WARNA = { kandidat: "#F5B841", tidak: "#FF7A6B", data: "#8190B8" };
+  const KELAS = {
+    "Kandidat layak huni": "kandidat",
+    "Tidak layak huni": "tidak",
+    "Data tidak lengkap": "data",
+  };
+  const GRADIEN = { kandidat: "url(#gKandidat)", tidak: "url(#gTidak)", data: "url(#gData)" };
+
+  let DATA = {};
+  let daftarAktif = [];
+  let sistemAktif = null;
+  let planetAktif = null;
+  let hoverIndex = null;
+  let planetList = [];
+  let waktu = 0;
+  let terakhir = 0;
+  let jeda = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+  const lapisLatar = document.getElementById("lapis-latar");
+  const lapisZona = document.getElementById("lapis-zona");
+  const lapisOrbit = document.getElementById("lapis-orbit");
+  const lapisBintang = document.getElementById("lapis-bintang");
+  const lapisPlanet = document.getElementById("lapis-planet");
+  const panggung = document.getElementById("panggung");
+  const tip = document.getElementById("tip");
+  const tombolJeda = document.getElementById("jeda");
+
+  const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const fmt = (x, d) => new Intl.NumberFormat("id-ID", { maximumFractionDigits: d === undefined ? 2 : d }).format(x);
+  const fmtFluks = (x) => (x >= 100 ? fmt(x, 0) : x >= 1 ? fmt(x, 2) : fmt(x, 3));
+  const kelasStatus = (p) => KELAS[p.status] || "data";
+
+  function svgEl(nama, atribut, induk) {
+    const e = document.createElementNS(NS, nama);
+    Object.keys(atribut || {}).forEach((k) => e.setAttribute(k, atribut[k]));
+    if (induk) induk.appendChild(e);
+    return e;
+  }
+
+  function bintangLatar() {
+    let seed = 7;
+    const acak = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 110; i++) {
+      svgEl("circle", {
+        cx: (acak() * 720 - 360).toFixed(1),
+        cy: (acak() * 720 - 360).toFixed(1),
+        r: (0.4 + acak() * 0.8).toFixed(2),
+        fill: "#FFFFFF",
+        "fill-opacity": (0.15 + acak() * 0.35).toFixed(2),
+      }, lapisLatar);
+    }
+  }
+
+  function skalaJarak(a, aMin, aMax) {
+    const R0 = 70;
+    const R1 = 300;
+    if (!(aMax > aMin)) return (R0 + R1) / 2;
+    const t = Math.max((a - aMin) / (aMax - aMin), 0);
+    return Math.min(R0 + (R1 - R0) * Math.sqrt(t), 340);
+  }
+
+  function zonaLayakHuni(p) {
+    if (!(p.st_rad > 0 && p.st_teff > 0)) return null;
+    const L = p.st_rad * p.st_rad * Math.pow(p.st_teff / 5772, 4);
+    return { dalam: Math.sqrt(L / KRITERIA.fluksMax), luar: Math.sqrt(L / KRITERIA.fluksMin) };
+  }
+
+  function warnaBintang(teff) {
+    if (!teff) return "#FFE08A";
+    if (teff < 3000) return "#FF6A3D";
+    if (teff < 4000) return "#FF9A4D";
+    if (teff < 5200) return "#FFC261";
+    if (teff < 6000) return "#FFE08A";
+    return "#FFF4D2";
+  }
+
+  function cincinPath(r) {
+    return "M " + r + " 0 A " + r + " " + r + " 0 1 0 " + (-r) + " 0 A " + r + " " + r + " 0 1 0 " + r + " 0 Z";
+  }
+
+  function posisikan() {
+    planetList.forEach((o) => {
+      if (o.diam) {
+        o.g.setAttribute("transform", "translate(" + o.diam.x.toFixed(1) + " " + o.diam.y + ")");
+        return;
+      }
+      const th = o.theta0 + o.omega * waktu;
+      o.g.setAttribute("transform", "translate(" + (o.r * Math.cos(th)).toFixed(2) + " " + (o.r * Math.sin(th)).toFixed(2) + ")");
+    });
+  }
+
+  function tick(now) {
+    const dt = Math.min((now - terakhir) / 1000, 0.1);
+    terakhir = now;
+    if (!jeda && hoverIndex === null) {
+      waktu += dt;
+      posisikan();
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function tampilTip(e, o) {
+    const r = panggung.getBoundingClientRect();
+    tip.innerHTML = esc(o.data.pl_name) + "<span>" + esc(o.data.status) + "</span>";
+    tip.style.left = e.clientX - r.left + "px";
+    tip.style.top = e.clientY - r.top + "px";
+    tip.classList.add("tampil");
+  }
+
+  function bangunSistem(nama) {
+    sistemAktif = nama;
+    planetAktif = null;
+    hoverIndex = null;
+    planetList = [];
+    [lapisZona, lapisOrbit, lapisBintang, lapisPlanet].forEach((l) => l.replaceChildren());
+    tip.classList.remove("tampil");
+
+    const urut = (DATA[nama] || []).slice().sort((x, y) => (x.pl_orbsmax == null ? 1e9 : x.pl_orbsmax) - (y.pl_orbsmax == null ? 1e9 : y.pl_orbsmax));
+    const jarak = urut.map((p) => p.pl_orbsmax).filter((v) => v != null && v > 0);
+    const aMin = Math.min.apply(null, jarak);
+    const aMax = Math.max.apply(null, jarak);
+    const bintang = urut.find((p) => p.st_rad > 0 && p.st_teff > 0) || urut[0] || {};
+
+    const zona = zonaLayakHuni(bintang);
+    if (zona && jarak.length) {
+      const rd = skalaJarak(zona.dalam, aMin, aMax);
+      const rl = skalaJarak(zona.luar, aMin, aMax);
+      svgEl("path", { d: cincinPath(rl) + " " + cincinPath(rd), class: "zona" }, lapisZona);
+      const teks = svgEl("text", { x: 0, y: -(rl + 8), class: "label-zona" }, lapisZona);
+      teks.textContent = "Zona layak huni";
+    }
+
+    if (!zona || !jarak.length) {
+      const n = svgEl("text", { x: 0, y: -330, class: "label-zona" }, lapisZona);
+      n.textContent = "Zona layak huni tidak digambar: data bintang atau orbit tidak tercatat";
+    }
+    const rb = 16 + 14 * Math.sqrt(Math.min(bintang.st_rad || 1, 3));
+    const wb = warnaBintang(bintang.st_teff);
+    ["bintangWarna", "auraWarna", "auraWarna2"].forEach((id) => document.getElementById(id).setAttribute("stop-color", wb));
+    svgEl("circle", { r: rb * 3.4, fill: "url(#gAura)" }, lapisBintang);
+    svgEl("circle", { r: rb, fill: "url(#gBintang)" }, lapisBintang);
+
+    const tanpa = urut.filter((p) => !(p.pl_orbsmax > 0));
+    if (tanpa.length) {
+      const t = svgEl("text", { x: 0, y: 306, class: "label-zona" }, lapisZona);
+      t.textContent = "Orbit tidak tercatat";
+    }
+    let kTanpa = 0;
+    urut.forEach((p, i) => {
+      const tanpaOrbit = !(p.pl_orbsmax > 0);
+      const r = tanpaOrbit ? 0 : skalaJarak(p.pl_orbsmax, aMin, aMax);
+      const orbit = svgEl("circle", { r: r, class: "orbit" }, tanpaOrbit ? null : lapisOrbit);
+      const diam = tanpaOrbit ? { x: (kTanpa++ - (tanpa.length - 1) / 2) * 48, y: 334 } : null;
+      const kelas = kelasStatus(p);
+      const rp = Math.min(Math.max(5 + 3.2 * Math.sqrt(p.pl_rade > 0 ? p.pl_rade : 1), 5), 22);
+      const g = svgEl("g", {
+        class: "planet",
+        tabindex: 0,
+        role: "button",
+        "aria-label": p.pl_name + ", " + p.status,
+      }, lapisPlanet);
+      svgEl("circle", { r: rp + 10, fill: "transparent" }, g);
+      svgEl("circle", { r: rp + 6, class: "cincin" }, g);
+      const badan = svgEl("circle", { r: rp, fill: GRADIEN[kelas] }, g);
+      if (kelas === "kandidat") badan.setAttribute("filter", "url(#pendar)");
+      if (kelas === "data") {
+        badan.setAttribute("stroke", WARNA.data);
+        badan.setAttribute("stroke-dasharray", "3 2");
+      }
+      const huruf = svgEl("text", { y: -(rp + 8), class: "huruf" }, g);
+      huruf.textContent = String(p.pl_name).split(" ").pop();
+
+      const per = p.pl_orbper > 0 ? p.pl_orbper : 100;
+      const o = { data: p, g: g, orbit: orbit, r: r, theta0: i * 2.399, omega: 0.35 / Math.pow(per, 0.35), diam: diam };
+      planetList.push(o);
+
+      g.addEventListener("pointerenter", (e) => { hoverIndex = i; tampilTip(e, o); });
+      g.addEventListener("pointermove", (e) => tampilTip(e, o));
+      g.addEventListener("pointerleave", () => { hoverIndex = null; tip.classList.remove("tampil"); });
+      g.addEventListener("click", () => pilih(i));
+      g.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pilih(i); }
+      });
+    });
+
+    posisikan();
+    renderTabs();
+    renderPanel();
+  }
+
+  function pilih(i) {
+    planetAktif = i === planetAktif ? null : i;
+    planetList.forEach((o, k) => {
+      o.g.classList.toggle("terpilih", k === planetAktif);
+      o.orbit.classList.toggle("aktif", k === planetAktif);
+    });
+    renderPanel();
+  }
+
+  function renderTabs() {
+    const nav = document.getElementById("tabs");
+    nav.replaceChildren();
+    daftarAktif.forEach((nama) => {
+      const daftar = DATA[nama] || [];
+      const kandidat = daftar.filter((p) => kelasStatus(p) === "kandidat").length;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "tab";
+      b.setAttribute("aria-pressed", nama === sistemAktif ? "true" : "false");
+      b.innerHTML = esc(nama) + "<small>" + daftar.length + " planet, " + kandidat + " kandidat</small>";
+      b.addEventListener("click", () => { if (nama !== sistemAktif) bangunSistem(nama); });
+      nav.appendChild(b);
+    });
+  }
+
+  function jelaskan(p) {
+    const K = KRITERIA;
+    const daftar = [
+      ["Fluks cahaya", p.pl_insol, fmtFluks(p.pl_insol) + " kali Bumi", K.fluksMin, K.fluksMax, "terlalu dingin", "terlalu panas"],
+      ["Suhu setimbang", p.pl_eqt, fmt(p.pl_eqt, 0) + " K", K.suhuMin, K.suhuMax, "terlalu dingin", "terlalu panas"],
+      ["Radius", p.pl_rade, fmt(p.pl_rade) + " kali Bumi", 0, K.radiusMax, "terlalu kecil", "terlalu besar, kemungkinan bukan planet berbatu"],
+    ];
+    const buruk = [], baik = [], kosong = [];
+    daftar.forEach((d) => {
+      if (d[1] == null) kosong.push(d[0].toLowerCase());
+      else if (d[1] < d[3]) buruk.push(d[0] + " " + d[2] + ", di bawah batas " + fmt(d[3]) + ", jadi " + d[5] + ".");
+      else if (d[1] > d[4]) buruk.push(d[0] + " " + d[2] + ", di atas batas " + fmt(d[4]) + ", jadi " + d[6] + ".");
+      else baik.push(d[0].toLowerCase() + " " + d[2]);
+    });
+    if (buruk.length) return buruk.join(" ") + (kosong.length ? " Katalog juga belum mencatat " + kosong.join(" dan ") + "." : "");
+    if (kosong.length) return "Nilai yang tercatat masih masuk rentang, tetapi katalog belum mencatat " + kosong.join(" dan ") + " planet ini, jadi belum bisa dinilai penuh.";
+    return "Ketiga syarat terpenuhi: " + baik.join(", ") + ". Kondisi ini memungkinkan air cair di permukaan, tetapi belum membuktikan ada kehidupan.";
+  }
+
+  function posisiGauge(v, lo, hi) {
+    if (!(v > 0)) return 0;
+    const t = (Math.log(v) - Math.log(lo)) / (Math.log(hi) - Math.log(lo));
+    return Math.min(Math.max(t, 0), 1) * 100;
+  }
+
+  function gauge(judul, nilai, teksNilai, lo, hi, min, max, teksLo, teksHi, ket, kelas) {
+    const kiri = posisiGauge(min, lo, hi);
+    const lebar = posisiGauge(max, lo, hi) - kiri;
+    const ada = nilai != null;
+    return '<div class="gauge ' + kelas + '">' +
+      '<div class="gauge-atas"><span>' + judul + "</span><strong>" + (ada ? teksNilai : "tidak tercatat") + "</strong></div>" +
+      '<div class="bar' + (ada ? "" : " kosong") + '">' +
+      '<i class="area" style="left:' + kiri.toFixed(1) + "%;width:" + lebar.toFixed(1) + '%"></i>' +
+      (ada ? '<i class="titik" style="left:' + posisiGauge(nilai, lo, hi).toFixed(1) + '%"></i>' : "") +
+      "</div>" +
+      '<div class="gauge-bawah"><span>' + teksLo + "</span><span>" + teksHi + "</span></div>" +
+      '<p class="gauge-ket">' + ket + "</p></div>";
+  }
+
+  function htmlPlanet(p) {
+    const kelas = kelasStatus(p);
+    const ada = (v, teks) => (v == null ? "tidak tercatat" : teks);
+    return '<div class="' + kelas + '">' +
+      "<h2>" + esc(p.pl_name) + "</h2>" +
+      '<span class="chip"><i></i>' + esc(p.status) + "</span></div>" +
+      "<p>" + jelaskan(p) + "</p>" +
+      gauge("Fluks cahaya", p.pl_insol, fmtFluks(p.pl_insol == null ? 0 : p.pl_insol) + " kali Bumi", 0.01, 1000, KRITERIA.fluksMin, KRITERIA.fluksMax, "0,01", "1.000",
+        "Area kuning: rentang layak huni, " + fmt(KRITERIA.fluksMin) + " sampai " + fmt(KRITERIA.fluksMax) + " kali Bumi.", kelas) +
+      gauge("Suhu setimbang", p.pl_eqt, fmt(p.pl_eqt == null ? 0 : p.pl_eqt, 0) + " K", 50, 3000, KRITERIA.suhuMin, KRITERIA.suhuMax, "50 K", "3.000 K",
+        "Area kuning: rentang layak huni, " + fmt(KRITERIA.suhuMin, 0) + " sampai " + fmt(KRITERIA.suhuMax, 0) + " K.", kelas) +
+      gauge("Radius", p.pl_rade, fmt(p.pl_rade == null ? 0 : p.pl_rade) + " kali Bumi", 0.3, 30, 0, KRITERIA.radiusMax, "0,3", "30",
+        "Area kuning: paling besar " + fmt(KRITERIA.radiusMax) + " kali Bumi.", kelas) +
+      "<dl>" +
+      "<dt>Jarak dari bintang</dt><dd>" + ada(p.pl_orbsmax, fmt(p.pl_orbsmax, 3) + " AU") + "</dd>" +
+      "<dt>Waktu satu orbit</dt><dd>" + ada(p.pl_orbper, fmt(p.pl_orbper) + " hari") + "</dd>" +
+      "</dl>" + htmlCatatan();
+  }
+
+  function htmlCatatan() {
+    return '<p class="catatan">Batas layak huni yang dipakai: fluks cahaya ' + fmt(KRITERIA.fluksMin) + " sampai " + fmt(KRITERIA.fluksMax) +
+      " kali Bumi, suhu setimbang " + fmt(KRITERIA.suhuMin, 0) + " sampai " + fmt(KRITERIA.suhuMax, 0) + " K, dan radius paling besar " + fmt(KRITERIA.radiusMax) + " kali Bumi, ketiganya harus terpenuhi. Sumber data: NASA Exoplanet Archive, diunduh 28 November 2026.</p>";
+  }
+
+  function htmlKosong() {
+    const daftar = DATA[sistemAktif] || [];
+    const kandidat = daftar.filter((p) => kelasStatus(p) === "kandidat").length;
+    return "<h2>Pilih sebuah planet</h2>" +
+      "<p>Klik planet di peta untuk melihat kenapa planet itu layak huni atau tidak. " + esc(sistemAktif) + " punya " + daftar.length + " planet, " + kandidat + " di antaranya kandidat layak huni.</p>" +
+      '<ul class="legenda">' +
+      '<li class="kandidat"><i></i><div><b>Kandidat layak huni</b><span>Fluks cahaya, suhu setimbang, dan radius ketiganya masuk rentang.</span></div></li>' +
+      '<li class="tidak"><i></i><div><b>Tidak layak huni</b><span>Salah satunya berada di luar rentang.</span></div></li>' +
+      '<li class="data"><i></i><div><b>Data tidak lengkap</b><span>Tidak ada yang melanggar, tetapi ada nilai yang belum tercatat.</span></div></li>' +
+      "</ul>" + htmlCatatan();
+  }
+
+  function renderPanel() {
+    const isi = document.getElementById("isi-panel");
+    const p = planetAktif === null ? null : planetList[planetAktif].data;
+    isi.innerHTML = p ? htmlPlanet(p) : htmlKosong();
+  }
+
+  tombolJeda.addEventListener("click", () => {
+    jeda = !jeda;
+    tombolJeda.textContent = jeda ? "Putar orbit" : "Jeda orbit";
+    tombolJeda.setAttribute("aria-pressed", String(jeda));
+  });
+  tombolJeda.textContent = jeda ? "Putar orbit" : "Jeda orbit";
+  tombolJeda.setAttribute("aria-pressed", String(jeda));
+
+  document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape" && planetAktif !== null) pilih(planetAktif);
+  });
+
+  async function mulai() {
+    try {
+      const res = await fetch("planet_per_sistem.json");
+      if (!res.ok) throw new Error(String(res.status));
+      DATA = await res.json();
+    } catch (e) {
+      document.getElementById("isi-panel").innerHTML = "<h2>Data belum bisa dimuat</h2><p>Buka halaman ini lewat Live Server di VS Code dan pastikan planet_per_sistem.json ada di folder yang sama dengan berkas HTML.</p>";
+      return;
+    }
+    const jumlahK = (n) => DATA[n].filter((p) => p.status === "Kandidat layak huni").length;
+    daftarAktif = Object.keys(DATA).filter((n) => jumlahK(n) > 0).sort((a, b) => jumlahK(b) - jumlahK(a) || a.localeCompare(b));
+    bintangLatar();
+    bangunSistem(daftarAktif[0]);
+    terakhir = performance.now();
+    requestAnimationFrame(tick);
+  }
+
+  mulai();
+})();
+</script>
+</body>
+</html>
